@@ -1,0 +1,38 @@
+-- ตาราง Users: เก็บข้อมูลผู้ใช้และบทบาท
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    role VARCHAR(20) CHECK (role IN ('buyer', 'seller', 'admin')) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ตาราง Products: เก็บข้อมูลสินค้า
+CREATE TABLE products (
+    id SERIAL PRIMARY KEY,
+    seller_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    price NUMERIC(12,2) NOT NULL CHECK (price >= 0),
+    image_url TEXT,
+    status VARCHAR(20) CHECK (status IN ('available', 'sold', 'inactive')) DEFAULT 'available',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ตาราง Orders: เก็บข้อมูลการซื้อขาย
+CREATE TABLE orders (
+    id SERIAL PRIMARY KEY,
+    buyer_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    product_id INT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    status VARCHAR(20) CHECK (status IN ('pending', 'paid', 'shipped', 'completed', 'cancelled')) DEFAULT 'pending',
+    tracking_number VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- เพิ่มดัชนีเพื่อประสิทธิภาพ
+CREATE INDEX idx_products_seller ON products(seller_id);
+CREATE INDEX idx_orders_buyer ON orders(buyer_id);
+CREATE INDEX idx_orders_product ON orders(product_id);
